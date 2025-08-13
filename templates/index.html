@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prayer Time App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Prayer Times</h1>
+
+        <div class="current-info">
+            <p>Current Local Time: <span id="currentTime">Loading...</span></p>
+            <p>Timezone: <span id="currentReadTimezone">Loading...</span></p>
+        </div>
+
+        <form id="prayerForm">
+            <div class="form-group">
+                <label for="locationType">Location Input:</label>
+                <select id="locationType" name="locationType">
+                    <option value="auto">Auto-detect (GPS)</option>
+                    <option value="manual">Manual Lat/Lon</option>
+                </select>
+            </div>
+
+            <div id="manualLocation" class="hidden">
+                <div class="form-group">
+                    <label for="latitude">Latitude:</label>
+                    <input type="number" step="0.000001" id="latitude" name="latitude" required>
+                </div>
+                <div class="form-group">
+                    <label for="longitude">Longitude:</label>
+                    <input type="number" step="0.000001" id="longitude" name="longitude" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="method">Calculation Method:</label>
+                <select id="method" name="method">
+                    {% for key, value in calculation_methods.items() %}
+                        <option value="{{ key }}" {% if key == default_method %}selected{% endif %}>{{ value.split('.')[0] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="madhab">Madhab (Asr Juristic Method):</label>
+                <select id="mad
+
+                    <option value="{{ key }}" {% if key == default_madhab %}selected{% endif %}>{{ value }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit">Get Prayer Times</button>
+        </form>
+
+        <div id="loading" class="hidden">Loading prayer times...</div>
+        <div id="error" class="hidden error-message"></div>
+
+        <div id="results" class="hidden">
+            <h2>Today's Prayer Times</h2>
+            <div class="prayer-times-grid">
+                <div class="prayer-item">Fajr: <span id="fajrTime"></span></div>
+                <div class="prayer-item">Sunrise: <span id="sunriseTime"></span></div>
+                <div class="prayer-item">Dhuhr: <span id="dhuhrTime"></span></div>
+                <div class="prayer-item">Asr: <span id="asrTime"></span></div>
+                <div class="prayer-item">Maghrib: <span id="maghribTime"></span></div>
+                <div class="prayer-item">Isha: <span id="ishaTime"></span></div>
+            </div>
+
+            <!-- You can add an expandable section for more times later if needed, similar to Streamlit -->
+            <!-- Example: <button id="toggleMoreTimes">Show More Times</button> -->
+            <!-- <div id="moreTimes" class="hidden"> ... </div> -->
+
+        </div>
+        <hr>
+        <section class="notification-setup">
+            <h2>SMS Notification Setup (Optional)</h2>
+            <p>Get a reminder 5 minutes before your chosen prayer time.</p>
+            <form id="notificationForm">
+                <div class="form-group">
+                    <label for="phoneNumber">Your Phone Number:</label>
+                    <input type="tel" id="phoneNumber" name="phoneNumber" placeholder="+1234567890" required>
+                </div>
+                <div class="form-group">
+                    <label for="notifyPrayer">Notify for:</label>
+                    <select id="notifyPrayer" name="notifyPrayer">
+                        <option value="Fajr">Fajr</option>
+                        <option value="Dhuhr">Dhuhr</option>
+                        <option value="Asr">Asr</option>
+                        <option value="Maghrib">Maghrib</option>
+                        <option value="Isha">Isha</option>
+                    </select>
+                </div>
+                <button type="submit">Set Notification</button>
+                <p class="small-text">Requires Twilio setup. See README for details.</p>
+                <div id="notificationStatus" class="hidden status-message"></div>
+            </form>
+        </section>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
