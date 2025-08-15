@@ -1,0 +1,6 @@
+Next steps:
+
+Black screen when running app. 
+fix git push 
+get app running to view everything
+

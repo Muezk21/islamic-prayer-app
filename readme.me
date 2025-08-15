@@ -1,0 +1,173 @@
+# 🕌 Islamic Prayer Times App
+
+A comprehensive Streamlit web application that provides accurate Islamic prayer times based on your location, with optional SMS notifications and beautiful visual display.
+This is a modular Streamlit application that provides accurate Islamic prayer times based on your location (browser GPS or manual), supports multiple calculation methods and madhabs, and offers optional SMS notifications via Twilio.
+
+
+## 📂 Project Structure
+
+```
+islamic-prayer-app/
+├── api.py                  # Aladhan API integration (+ caching)
+├── app.py                  # Entrypoint: runs ui.main()
+├── config.py               # Constants: method & region maps, prayer order
+├── geo.py                  # Browser GPS + manual location input
+├── notifier.py             # Twilio SMS client & send_sms() logic
+├── ui.py                   # Streamlit layout & orchestration
+├── .env                    # Local secrets (not tracked by Git)
+├── requirements.txt        # Python dependencies
+├── README.md               # This file
+└── .gitignore              # Ignore .env, logs, pycache/ etc.
+```
+
+---
+
+## ✨ Features
+
+-   **Multiple Calculation Methods**
+    Choose from ISNA, MWL, Umm al-Qura, Karachi, and more (see `config.py`).
+
+-   **Madhab Selection**
+    Shafi’i (standard) or Hanafi (later Asr) adjustments.
+
+-   **Location Input**
+    -   🔵 Browser GPS via HTML5 (mobile & desktop)
+    -   ✏️ Manual latitude/longitude fallback
+
+-   **Real-Time Display**
+    -   5 daily prayers: Fajr, Dhuhr, Asr, Maghrib, Isha
+    -   Additional times (Sunrise, Imsak, etc.) in an expandable section
+    -   Current local time & timezone
+
+-   **SMS Notifications**
+    -   Twilio integration (`notifier.py`)
+    -   Send prayer reminders 5 min before time
+    -   Clean separation of UI & SMS logic
+
+-   **Robust Error Handling**
+    -   Graceful fallbacks for geolocation, network/API failures
+    -   User-friendly messages with developer logging to `app.log`
+
+---
+
+## 🚀 Quick Start
+
+### Prerequisites
+
+Before you begin, ensure you have met the following requirements:
+*   Python 3.8+ installed
+*   `pip` (Python package installer)
+
+### 1. Clone the Repository & Set up Virtual Environment
+
+```bash
+git clone <your-repo-url>
+cd islamic-prayer-app
+
+# Create a virtual environment
+python -m venv .venv
+
+# Activate the virtual environment
+# macOS/Linux:
+source .venv/bin/activate
+# Windows:
+.\.venv\Scripts\activate
+```
+
+### 2. Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 3. Configure Environment Variables
+
+Create a `.env` file in the root directory of the project with your Twilio credentials (if you plan to use SMS notifications):
+
+```
+TWILIO_ACCOUNT_SID=ACXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+TWILIO_AUTH_TOKEN=your_auth_token
+TWILIO_PHONE_NUMBER=+1234567890
+TWILIO_TO_PHONE_NUMBER=+0987654321
+```
+Replace the placeholder values with your actual Twilio Account SID, Auth Token, your Twilio phone number, and the recipient's phone number.
+
+### 4. Run the Application
+
+```bash
+streamlit run app.py
+```
+
+---
+
+## 📖 How to Use
+
+1.  **Select Location**
+    *   Default: Browser GPS (a prompt will appear asking for location access)
+    *   Fallback: enter latitude & longitude manually if GPS is unavailable or preferred.
+
+2.  **Choose Calculation Method**
+    *   Pick from the dropdown menu (e.g., ISNA, MWL, Egyptian, etc.)
+
+3.  **Select Madhab for Asr**
+    *   Choose between Shafi’i (earlier Asr time) or Hanafi (later Asr time).
+
+4.  **View Prayer Times**
+    *   Prayer times are displayed in organized metric cards with corresponding emojis.
+    *   Expand the “Additional Islamic Times” section for extra entries like Sunrise, Imsak, etc.
+
+5.  **Next Prayer & SMS Notification**
+    *   The next upcoming prayer will be highlighted.
+    *   If the next prayer is within 5 minutes, you'll see an option to "Send SMS Reminder". Click it to receive a notification via Twilio.
+    *   A success or error message will be displayed based on the SMS delivery status.
+
+---
+
+## ⚙️ Configuration Details
+
+*   **`config.py`**
+    *   `METHOD_NAMES`: Mapping of integer IDs to prayer calculation method names.
+    *   `REGION_RECS`: Suggested default prayer time calculation methods by region.
+    *   `PRAYER_ORDER`: Defines the display order and "next prayer" logic.
+
+*   **`api.py`**
+    *   `fetch_prayer_times(lat, lon, method, school)`: Fetches prayer times from the Aladhan API.
+    *   Caches API results for 1 hour using `@st.cache_data` to minimize redundant calls.
+
+*   **`geo.py`**
+    *   `location_ui()`: Manages the user interface for location input, handling both browser GPS and manual latitude/longitude entry.
+
+*   **`notifier.py`**
+    *   `make_twilio_client()`: Initializes the Twilio client by reading credentials from environment variables (`.env` file). Returns the client, Twilio sender number, and recipient number.
+    *   `send_sms(prayer, time_str)`: Sends an SMS notification for a given prayer and its time. Returns a tuple indicating success status and a message.
+
+*   **`ui.py`**
+    *   Orchestrates all components of the application, handling the Streamlit layout, user interaction flow, and displaying error messages when necessary.
+
+---
+
+## 🛠️ Troubleshooting
+
+*   **GPS Fails**: If automatic geolocation fails, switch to the "Manual" input option and enter coordinates directly.
+*   **API Errors**: Check your internet connection. Ensure the latitude and longitude coordinates are valid. Try again after some time.
+*   **SMS Errors**: Verify that your Twilio Account SID, Auth Token, and phone numbers in the `.env` file are correct and that your Twilio account has sufficient balance and permissions to send messages.
+*   **Streamlit Version**: This application is tested with `streamlit==1.48.0`. If you encounter issues, ensure you have this version installed.
+
+---
+
+## Contributing
+
+We welcome contributions! Please follow these steps:
+
+1.  Fork the repository.
+2.  Create a new feature branch (`git checkout -b feature/YourFeature`).
+3.  Commit your changes (`git commit -m 'Add YourFeature'`).
+4.  Push to the branch (`git push origin feature/YourFeature`).
+5.  Open a Pull Request.
+
+## License
+
+This project is licensed under the MIT License. See [LICENSE](LICENSE.txt) for details.
+
+May Allah accept your efforts and make this tool a benefit to the community. Ameen. 🤲
+

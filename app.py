@@ -87,5 +87,5 @@ def calculate_prayer_times():
 #     # Ensure Twilio credentials are in .env
 #     pass
 
-if __name__ == '__main__':
-    app.run(debug=True) # Run in debug mode for development
+#if __name__ == '__main__':
+ #   app.run(debug=True) # Run in debug mode for development
